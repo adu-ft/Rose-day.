@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just a Normal Page... </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Pages Container */
+        .pages-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            text-align: center;
+            transition: background 0.8s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* PAGE 1: Neutral Gray Theme */
+        .page-1 {
+            background: linear-gradient(135deg, #e8e8e8 0%, #c8c8c8 100%);
+            color: #444;
+        }
+
+        /* PAGE 2-3: Blue Theme */
+        .page-2, .page-3 {
+            background: linear-gradient(135deg, #5fb3f7 0%, #1e88e5 100%);
+            color: white;
+        }
+
+        /* PAGE 4: PINK THEME */
+        .page-4 {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe4e1 50%, #ffd1dc 100%);
+            color: #4a4a4a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Floating Tulips Background */
+        .bg-tulips {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-tulip {
+            position: absolute;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            animation: floatTulip 8s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatTulip {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        /* Title Container */
+        .title-container {
+            position: relative;
+            z-index: 10;
+            margin: 20px 0;
+        }
+
+        .main-title {
+            font-family: 'Georgia', serif;
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: revealTitle 2.5s ease-out forwards;
+        }
+
+        .main-title::before {
+            content: 'Happy Rose Day';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: linear-gradient(45deg, #ff69b4 0%, #ff1493 20%, #db7093 40%, #ffb6c1 60%, #ff69b4 80%, #c71585 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerText 3s ease-in-out infinite, gradientMove 4s ease infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 105, 180, 0.6));
+        }
+
+        @keyframes revealTitle {
+            0% { opacity: 0; transform: scale(0.5) rotate(-10deg); filter: blur(20px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .name-in-title {
+            font-family: 'Georgia', serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: #c71585;
+            font-style: italic;
+            margin-top: 10px;
+            opacity: 0;
+            animation: fadeInName 1.5s ease-out 2s forwards;
+        }
+
+        @keyframes fadeInName {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Media Container */
+        .media-container {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 450px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Pop up Image */
+        .pop-image {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(199, 21, 133, 0.3);
+            border: 4px solid white;
+            opacity: 0;
+            transform: scale(0.5);
+            display: none;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .pop-image.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 5:4 Video Box */
+        .video-box {
+            width: 100%;
+            aspect-ratio: 5 / 4;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 5px solid #fff;
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+        }
+
+        .video-box.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .video-box iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Earlier Page Styling */
+        .message-box-early {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            line-height: 1.9;
+            max-width: 550px;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            color: #333;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .next-btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .page-1 .next-btn { background: #666; color: white; }
+        .page-2 .next-btn, .page-3 .next-btn { background: white; color: #1e88e5; }
+        
+        .next-btn:hover { transform: scale(1.05); }
+
+        /* Falling Petals */
+        .falling-petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            display: none;
+        }
+
+        .falling-petals.active { display: block; }
+
+        .falling-petal {
+            position: absolute;
+            animation: fallPetal linear infinite;
+        }
+
+        @keyframes fallPetal {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="falling-petals" id="fallingPetals"></div>
+    <div class="bg-tulips" id="bgTulips"></div>
+
+    <div class="pages-container">
+        <!-- PAGE 1 -->
+        <div class="page page-1 active" id="page1">
+            <h1 class="page-header"> Important Update </h1>
+            <div class="message-box-early">
+                Madam jiii<br><br>
+                Aapke liye kuchh banaya hai... Dekhogii😸😸?
+            </div>
+            <button class="next-btn" onclick="nextPage(1)">Next </button>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="page page-2" id="page2">
+            <h1 class="page-header"> Quick Question </h1>
+            <div class="message-box-early">
+                Tulips fav  hai na tere?<br><br>
+                Wese... ek surprise haii 😸? 
+            </div>
+            <button class="next-btn" onclick="nextPage(2)">Haan, dikhaaa! </button>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="page page-3" id="page3">
+            <h1 class="page-header"> Ready? </h1>
+            <div class="message-box-early">
+                Pakka ready haiii?<br><br>
+                (Btww, tu bohot achi hai 😸😸)
+            </div>
+            <button class="next-btn" onclick="nextPage(3)">Chall dikhade na! </button>
+        </div>
+
+        <!-- PAGE 4 -->
+        <div class="page page-4" id="page4">
+            <div class="title-container">
+                <h1 class="main-title">Happy Rose Day</h1>
+                <p class="name-in-title">Akshara ji!</p>
+            </div>
+
+            <div class="media-container">
+                <!-- Pop-up Image -->
+                <img src="https://res.cloudinary.com/dpjjmhllm/image/upload/v1770451266/1770450230893_ehf49n.png" 
+                     id="surpriseImage" 
+                     class="pop-image" 
+                     alt="Surprise Rose">
+
+                <!-- 5:4 Video Box (Iframe starts empty) -->
+                <div class="video-box" id="surpriseVideo">
+                    <iframe id="videoIframe" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tulipEmojis = ['', '', ''];
+        const petalEmojis = ['', '', '', ''];
+        const VIDEO_URL = "https://player.cloudinary.com/embed/?cloud_name=dpjjmhllm&public_id=New_Project_22_934E610_m7owth&autoplay=true";
+
+        function createBgTulip() {
+            const container = document.getElementById('bgTulips');
+            if(!container) return;
+            const tulip = document.createElement('div');
+            tulip.className = 'bg-tulip';
+            tulip.textContent = tulipEmojis[Math.floor(Math.random() * tulipEmojis.length)];
+            tulip.style.left = Math.random() * 100 + '%';
+            tulip.style.top = Math.random() * 100 + '%';
+            tulip.style.animationDelay = Math.random() * 2 + 's';
+            container.appendChild(tulip);
+            setTimeout(() => tulip.remove(), 8000);
+        }
+
+        function createFallingPetal() {
+            const container = document.getElementById('fallingPetals');
+            if(!container) return;
+            const petal = document.createElement('div');
+            petal.className = 'falling-petal';
+            petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+            petal.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            container.appendChild(petal);
+            setTimeout(() => petal.remove(), 8000);
+        }
+
+        function nextPage(current) {
+            document.getElementById(`page${current}`).classList.remove('active');
+            document.getElementById(`page${current + 1}`).classList.add('active');
+            if (current === 3) startFinalReveal();
+        }
+
+        function startFinalReveal() {
+            setInterval(createBgTulip, 1500);
+            
+            // 1. Show Pop-up Image (3.5s delay)
+            setTimeout(() => {
+                const img = document.getElementById('surpriseImage');
+                img.classList.add('show');
+                
+                document.getElementById('fallingPetals').classList.add('active');
+                setInterval(createFallingPetal, 500);
+            }, 3500);
+
+            // 2. Transition to Video (7.5s total delay)
+            setTimeout(() => {
+                const img = document.getElementById('surpriseImage');
+                const videoBox = document.getElementById('surpriseVideo');
+                const iframe = document.getElementById('videoIframe');
+                
+                // Fade out image
+                img.style.opacity = '0';
+                img.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    img.style.display = 'none';
+                    // INJECT THE VIDEO SRC HERE so it only starts now
+                    iframe.src = VIDEO_URL;
+                    videoBox.classList.add('show');
+                }, 800);
+            }, 7500);
+        }
+
+        window.onload = () => {
+            for (let i = 0; i < 8; i++) setTimeout(createBgTulip, i * 300);
+        };
+    </script>
+</body>
+</html>
+
